@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}{{record.name}} · AppGap{% endblock %}
+{% block content %}
+<a class="back" href="{{url_for('index',q=query,method=method,features=raw)}}">← {{'Search results' if query else 'Search catalog'}}</a>
+<p class="over">{{record.category}}</p><h1 class="appname">{{record.name}}</h1>
+<p class="lead">{{meta.artistName or 'Developer unavailable'}}</p>
+<div class="metrics"><div><small>Download price</small><strong>{{meta.formattedPrice or 'Unavailable'}}</strong></div>
+<div><small>User rating</small><strong>{% if record.rating %}{{'%.2f'|format(record.rating)}} / 5{% else %}Unrated{% endif %}</strong></div>
+<div><small>Ratings</small><strong>{{'{:,}'.format(meta.userRatingCount) if meta.userRatingCount is number else 'Unavailable'}}</strong></div>
+<div><small>Last updated</small><strong>{{record.updated[:10] if record.updated else 'Unavailable'}}</strong></div></div>
+<div class="columns"><section><h2>Developer description</h2><div class="description">{{record.description}}</div></section>
+<aside><h2>Listing details</h2><dl>
+{% for label,value in [('Version',meta.version),('Released',(meta.releaseDate or '')[:10]),('Minimum iOS',meta.minimumOsVersion),('Download size',('%.1f MB'|format(meta.fileSizeBytes|float / 1000000)) if meta.fileSizeBytes else ''),('Age rating',meta.contentAdvisoryRating),('Genres',(meta.genres or [])|join(', ')),('Catalog snapshot',meta.collected)] %}<div><dt>{{label}}</dt><dd>{{value or 'Unavailable'}}</dd></div>{% endfor %}
+</dl>{% if meta.languageCodesISO2A %}<details><summary>Languages ({{meta.languageCodesISO2A|length}})</summary><p>{{meta.languageCodesISO2A|join(', ')}}</p></details>{% endif %}
+<a class="store" href="{{record.url}}" target="_blank" rel="noopener">View on App Store ↗</a></aside></div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="intro {{'landing' if not query else 'compact'}}">
+<div class="hero-copy">
+<p class="over">{{'{:,}'.format(count)}} iOS listings</p>
+<h1>Find apps like <em>your idea.</em></h1>
+<p class="lead">Search saved U.S. App Store listings and compare the features each developer mentions.</p>
+</div>
+<form class="search" action="/">
+
+<label class="grow">App idea<input name="q" value="{{query}}" placeholder="e.g. shared grocery list for roommates" maxlength="300"></label>
+<label>Ranking<select name="method"><option value="enhanced" {% if method=='enhanced' %}selected{% endif %}>Enhanced lexical</option><option value="bm25" {% if method=='bm25' %}selected{% endif %}>BM25</option><option value="keyword" {% if method=='keyword' %}selected{% endif %}>Keyword count</option><option value="fusion" {% if method=='fusion' %}selected{% endif %}>Rank fusion</option></select></label>
+<button>Search <span aria-hidden="true">↗</span></button>
+</form>
+{% if not query %}
+
+<nav class="samples" aria-label="Example searches">
+<h2>Explore a search</h2>
+<div class="sample-grid">
+{% for item,topic,symbol in [('shared grocery list for roommates','Shopping','list'),('identify birds by sound','Nature','sound'),('offline hiking trail maps','Outdoors','trail')] %}
+<a class="sample" href="{{url_for('index',q=item)}}"><span class="sample-top"><span class="sample-icon {{symbol}}" aria-hidden="true"><i></i><i></i><i></i></span>{{topic}}</span><span class="sample-name">{{item|capitalize}}</span><span class="arrow" aria-hidden="true">↗</span></a>
+{% endfor %}
+</div></nav>
+{% endif %}
+</section>
+{% if query %}
+<section><div class="heading"><div><p class="over">Search results</p><h2>{{results|length}} {{'match' if results|length==1 else 'matches'}} for “{{query}}”</h2></div>{% if results %}<a href="#comparison">Compare features ↓</a>{% endif %}</div>
+{% if not results %}<p>No listing in this saved catalog matched your words. Try a broader feature or a different spelling.</p>{% endif %}
+{% for r in results %}
+{% set meta=metadata.get(r.id|string,{}) %}
+<article class="result"><div class="rank">{{'%02d'|format(loop.index)}}</div><div class="resultbody">
+<div class="category">{{r.category}}{% if meta.artistName %} <span> / </span> {{meta.artistName}}{% endif %}</div>
+<h3><a href="{{url_for('detail',app_id=r.id,q=query,method=method,features=raw)}}">{{r.name}}</a></h3>
+<p>{{r.excerpt}}</p><div class="facts"><b>{{meta.formattedPrice or 'Price unavailable'}}</b><span>{% if r.rating %}{{'%.1f'|format(r.rating)}} / 5{% if meta.userRatingCount %} ({{'{:,}'.format(meta.userRatingCount)}} ratings){% endif %}{% else %}Unrated{% endif %}</span>{% if r.updated %}<span>Updated {{r.updated[:10]}}</span>{% endif %}</div></div>
+<a class="detailslink" href="{{url_for('detail',app_id=r.id,q=query,method=method,features=raw)}}" aria-label="View listing details for {{r.name}}">Details →</a></article>{% endfor %}
+</section>
+{% if results %}
+<section id="comparison"><p class="over">Listing evidence</p><h2>Feature comparison</h2>
+<p>Compare up to four features across these results. Each excerpt comes from the developer’s description. An empty match means the search found no matching wording.</p>
+<form action="/#comparison" class="compareform"><input type="hidden" name="q" value="{{query}}"><input type="hidden" name="method" value="{{method}}"><label class="grow">Features, separated by commas<input name="features" value="{{features|join(', ')}}" maxlength="300"></label><button>Update comparison</button></form>
+<div class="tablewrap" role="region" aria-label="Feature comparison, scroll horizontally" tabindex="0"><table><thead><tr><th scope="col">Feature</th>{% for r in results %}<th scope="col"><a href="{{url_for('detail',app_id=r.id,q=query,method=method,features=raw)}}">{{r.name}}</a></th>{% endfor %}</tr></thead>
+<tbody>{% for feature,quotes in comparison %}<tr><th scope="row">{{feature}}<small class="coverage">{{quotes|select|list|length}} of {{quotes|length}} mention it</small></th>{% for quote in quotes %}<td>{% if quote %}<details><summary>View mention</summary><blockquote>{{quote}}</blockquote></details>{% else %}<span class="muted">No matching wording</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></section>
+{% endif %}{% endif %}{% endblock %}

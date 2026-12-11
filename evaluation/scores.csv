@@ -1,0 +1,22 @@
+query,bm25_precision_at_5,keyword_precision_at_5
+habit tracker for couples,0.0,0.6
+shared grocery list for roommates,1.0,1.0
+scan receipts for expense reports,1.0,1.0
+offline hiking trail maps,0.8,0.8
+identify houseplants from photos,1.0,1.0
+weekly vegetarian meal planner,1.0,1.0
+budget planner for irregular income,0.2,0.2
+medication reminders for caregivers,1.0,1.0
+spaced repetition language flashcards,1.0,1.0
+interval training timer for runners,1.0,1.0
+sleep diary for shift workers,0.4,0.4
+identify birds by sound,1.0,0.4
+annotate sheet music for piano,0.6,1.0
+real time public transit arrivals,1.0,1.0
+home inventory for insurance,1.0,1.0
+track vaccinations for pets,1.0,1.0
+metronome for music practice,1.0,1.0
+knitting pattern row counter,1.0,1.0
+shared travel itinerary planner,0.6,1.0
+reading journal for book clubs,0.6,1.0
+MEAN,0.81,0.87
